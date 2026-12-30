@@ -1,0 +1,149 @@
+(function () {
+  const queue = [];
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  function fileToDataUrl(file) {
+    return new Promise((resolve, reject) => {
+      const fr = new FileReader();
+      fr.onload = () => resolve(fr.result);
+      fr.onerror = reject;
+      fr.readAsDataURL(file);
+    });
+  }
+
+  function render() {
+    const list = document.getElementById('bnd-list');
+    const bundleBtn = document.getElementById('bnd-build-btn');
+    const toJsBtn = document.getElementById('bnd-js-btn');
+    const t = window.MuxoraI18n.t;
+    if (!list) return;
+    list.innerHTML = '';
+    if (!queue.length) {
+      list.innerHTML = `<div class="notice">${escapeHtml(t('common.emptyQueue'))}</div>`;
+    } else {
+      queue.forEach((f, idx) => {
+        const ext = (f.name.split('.').pop() || '').toUpperCase();
+        const row = document.createElement('div');
+        row.className = 'file-row';
+        row.innerHTML = `
+          <div class="file-thumb"><span class="pill">${escapeHtml(ext || 'FILE')}</span></div>
+          <div class="file-info">
+            <div class="file-name">${escapeHtml(f.name)}</div>
+            <div class="file-meta"><span>${window.MuxoraApp.formatBytes(f.size)}</span></div>
+          </div>
+          <div class="file-actions">
+            <button class="btn btn-sm btn-danger" type="button" data-rm>${t('common.remove')}</button>
+          </div>`;
+        row.querySelector('[data-rm]').onclick = () => { queue.splice(idx, 1); render(); };
+        list.appendChild(row);
+      });
+    }
+    if (bundleBtn) bundleBtn.disabled = queue.length === 0;
+    if (toJsBtn) toJsBtn.disabled = queue.length === 0;
+  }
+
+  async function buildSingleHtml() {
+    const htmlFile = queue.find((f) => /\.html?$/i.test(f.name));
+    const cssFiles = queue.filter((f) => /\.css$/i.test(f.name));
+    const jsFiles = queue.filter((f) => /\.(m?js)$/i.test(f.name));
+    const assetFiles = queue.filter((f) => /\.(svg|png|jpe?g|webp|avif|gif)$/i.test(f.name));
+
+    let html = htmlFile
+      ? await htmlFile.text()
+      : '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Muxora Bundle</title></head><body></body></html>';
+
+    // Replace matching local image/svg references with base64 data URIs
+    for (const af of assetFiles) {
+      const dataUrl = await fileToDataUrl(af);
+      const baseName = af.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const re = new RegExp(`(?:\\./)?(?:assets/[^"'\\s]*/)?${baseName}`, 'g');
+      html = html.replace(re, dataUrl);
+    }
+
+    const stylesBlock = [];
+    for (const cf of cssFiles) {
+      const css = await cf.text();
+      stylesBlock.push(`/* ${cf.name} */\n${css}`);
+      const esc = cf.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      html = html.replace(new RegExp(`<link[^>]*href=["'][^"']*${esc}["'][^>]*>`, 'gi'), '');
+    }
+
+    const scriptsBlock = [];
+    for (const jf of jsFiles) {
+      const js = await jf.text();
+      scriptsBlock.push(`/* ${jf.name} */\n${js}`);
+      const esc = jf.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      html = html.replace(new RegExp(`<script[^>]*src=["'][^"']*${esc}["'][^>]*>\\s*</script>`, 'gi'), '');
+    }
+
+    if (stylesBlock.length) {
+      const tag = `<style>\n${stylesBlock.join('\n\n')}\n</style>`;
+      html = /<\/head>/i.test(html) ? html.replace(/<\/head>/i, `${tag}\n</head>`) : `${tag}\n${html}`;
+    }
+    if (scriptsBlock.length) {
+      const tag = `<script>\n${scriptsBlock.join('\n\n')}\n</script>`;
+      html = /<\/body>/i.test(html) ? html.replace(/<\/body>/i, `${tag}\n</body>`) : `${html}\n${tag}`;
+    }
+
+    const totalSize = queue.reduce((s, f) => s + f.size, 0);
+    const outName = htmlFile ? htmlFile.name.replace(/\.html?$/i, '') + '-bundle.html' : 'muxora-bundle.html';
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    window.MuxoraResults.show([{ name: outName, blob, origSize: totalSize, format: 'HTML', sourceView: 'bundler' }]);
+  }
+
+  async function convertMediaToJs() {
+    const mode = document.getElementById('bnd-js-mode')?.value || 'esm';
+    const results = [];
+    for (const f of queue) {
+      const isSvg = /\.svg$/i.test(f.name) || f.type === 'image/svg+xml';
+      const safeVar = f.name.replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'asset';
+      let payload;
+      if (isSvg) {
+        const svgText = await f.text();
+        payload = JSON.stringify({ name: f.name, type: 'image/svg+xml', svg: svgText });
+      } else {
+        const dataUrl = await fileToDataUrl(f);
+        payload = JSON.stringify({ name: f.name, type: f.type || 'application/octet-stream', dataUrl });
+      }
+      const code = mode === 'esm'
+        ? `// Generated by Muxora\nexport default ${payload};\n`
+        : `// Generated by Muxora\nwindow.MUXORA_ASSETS = window.MUXORA_ASSETS || {};\nwindow.MUXORA_ASSETS[${JSON.stringify(safeVar)}] = ${payload};\n`;
+      const outName = f.name.replace(/\.[^.]+$/, '') + '.js';
+      results.push({ name: outName, blob: new Blob([code], { type: 'application/javascript;charset=utf-8' }), origSize: f.size, format: 'JS', sourceView: 'bundler' });
+    }
+    window.MuxoraResults.show(results);
+  }
+
+  window.MuxoraBundler = {
+    addFiles(files) {
+      Array.from(files).forEach((f) => queue.push(f));
+      render();
+    },
+    convertBlobToJs(name, blob, mode = 'esm') {
+      return new Promise(async (resolve) => {
+        const isSvg = name.toLowerCase().endsWith('.svg') || blob.type === 'image/svg+xml';
+        const payload = isSvg
+          ? JSON.stringify({ name, type: 'image/svg+xml', svg: await blob.text() })
+          : JSON.stringify({ name, type: blob.type, dataUrl: await fileToDataUrl(blob) });
+        const code = mode === 'esm'
+          ? `// Generated by Muxora\nexport default ${payload};\n`
+          : `window.MUXORA_ASSET = ${payload};\n`;
+        resolve(new Blob([code], { type: 'application/javascript;charset=utf-8' }));
+      });
+    },
+    init() {
+      const input = document.getElementById('bnd-input');
+      document.getElementById('bnd-add-btn')?.addEventListener('click', () => input?.click());
+      input?.addEventListener('change', (e) => {
+        this.addFiles(e.target.files);
+        e.target.value = '';
+      });
+      document.getElementById('bnd-build-btn')?.addEventListener('click', buildSingleHtml);
+      document.getElementById('bnd-js-btn')?.addEventListener('click', convertMediaToJs);
+      render();
+    }
+  };
+})();
