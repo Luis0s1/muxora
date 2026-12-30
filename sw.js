@@ -22,7 +22,7 @@ const SHELL_ASSETS = [
   './js/local-ai.js',
   './js/app.js',
   './assets/imagens/logo.svg',
-  './assets/imagens/banner-og.svg'
+  './assets/imagens/banner-og.png'
 ];
 
 const OPTIONAL_ASSETS = [

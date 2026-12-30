@@ -105,7 +105,7 @@ muxora/
 └── assets/
     └── imagens/
         ├── logo.svg            # Main M vector logo (convert to logo-192.png & logo-512.png)
-        └── banner-og.svg       # 1200x630 Open Graph banner (convert to banner-og.png)
+        └── banner-og.png       # 1200x630 Open Graph banner (convert to banner-og.png)
 ```
 
 ---
@@ -115,7 +115,7 @@ muxora/
 Use Muxora's own **Image Studio** (or any SVG converter) to export these three PNG files into `assets/imagens/`:
 1. `logo.svg` -> `logo-192.png` (`192 x 192 px`)
 2. `logo.svg` -> `logo-512.png` (`512 x 512 px`)
-3. `banner-og.svg` -> `banner-og.png` (`1200 x 630 px`) for WhatsApp, Discord & Telegram previews
+3. `banner-og.png` -> `banner-og.png` (`1200 x 630 px`) for WhatsApp, Discord & Telegram previews
 
 The `manifest.json` and Open Graph `<meta>` tags already point to these exact filenames. The Service Worker caches optional PNGs gracefully so the app installs offline even before you generate them.
 
