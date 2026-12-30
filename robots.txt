@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /*.md$
+
+Sitemap: https://luis0s1.github.io/muxora/sitemap.xml

@@ -1,0 +1,15 @@
+# Muxora — Universal Local Converter
+
+> Fast, offline-capable PWA to convert, compress, crop, trim, record, unzip, and bundle images, videos, audio, PDFs, ZIP archives, and web code 100% locally in the browser with zero uploads.
+
+## Key URLs
+- App: https://luis0s1.github.io/muxora/
+- Repository: https://github.com/Luis0s1/muxora
+- Creator Ecosystem: https://github.com/Luis0s1/Luis0s1
+
+## Modules
+- Image Studio: AVIF/WebP/PNG/JPG/GIF/SVG (Exact & Geometric Vector), Crop, Resize XxY or single max px, Keep Ratio vs. Stretch, Upscale 2x-4x + Sharpen, automatic EXIF stripping, Before/After slider, color background eraser.
+- Video Editor: Visual timeline, Trim start/end, Central Cut, Mute (remove sound), Replace/Add audio, Extract Audio (WAV/Opus), Extract Frame (PNG/JPG/WebP), GIF->Video, Animated GIF89a export, PDF->Video slideshow.
+- Audio Studio: Microphone recorder with waveform, Trim & Central Cut, Gain/Volume, Fade In/Out, Sample Rate / Mono / Bitrate compression, WAV & WebM/OGG Opus, Audio to Static Video, Extract audio & frame from video.
+- Archive & Code: First-level ZIP unzipper with nested sub-ZIP navigation and Back history stack, ZIP compressor, GZIP/TAR inspection, HTML+CSS+JS single-file bundler, Image/SVG to JS module, PDF image/text extractor & Images-to-PDF builder.
+- Local AI (Secondary): Offline Prompt Cutter/Compressor, Prompt Builder, hardware profiler, WebGPU model catalog & transparent capability checker.

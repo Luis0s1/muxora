@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Muxora — Universal Local Converter</title>
+  <meta name="description" content="Fast, offline-first PWA to convert, compress, crop, trim, record, unzip, and bundle files 100% locally in your browser. Zero uploads." />
+  <meta name="theme-color" content="#09090B" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./assets/imagens/logo.svg" />
+  <link rel="apple-touch-icon" href="./assets/imagens/logo-192.png" />
+
+  <!-- Open Graph / WhatsApp / Discord -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Muxora — Universal Local Converter" />
+  <meta property="og:description" content="Convert, compress, crop, trim, record, unzip &amp; bundle files 100% locally in your browser. Zero uploads." />
+  <meta property="og:url" content="https://luis0s1.github.io/muxora/" />
+  <meta property="og:image" content="https://luis0s1.github.io/muxora/assets/imagens/banner-og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Muxora — Universal Local Converter" />
+  <meta name="twitter:description" content="100% local media converter, ZIP extractor, mic recorder, PDF &amp; code bundler PWA." />
+  <meta name="twitter:image" content="https://luis0s1.github.io/muxora/assets/imagens/banner-og.png" />
+
+  <link rel="stylesheet" href="./css/tokens.css" />
+  <link rel="stylesheet" href="./css/layout.css" />
+  <link rel="stylesheet" href="./css/components.css" />
+</head>
+<body>
+  <!-- Animated Splash Screen -->
+  <div id="splash" class="splash" role="status" aria-live="polite">
+    <div class="splash-mark">
+      <svg width="46" height="46" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <path d="M12 48V16L32 36L52 16V48" stroke="#FAFAFA" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+        <circle cx="32" cy="50" r="3.5" fill="#10B981" />
+      </svg>
+    </div>
+    <h2 class="splash-title">Muxora</h2>
+    <svg class="splash-spin" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+      <path d="M21 12a9 9 0 1 1-3-6.7" />
+      <polyline points="21 3 21 9 15 9" />
+    </svg>
+    <div class="splash-bar"><div id="splash-fill" class="splash-bar-fill"></div></div>
+    <span class="splash-note" data-i18n="splash.loading">Preparando recursos offline...</span>
+  </div>
+
+  <div class="app-shell">
+    <!-- Clean Top Header (NO bottom nav bar) -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="topbar-back" class="icon-btn" type="button" style="display:none" data-i18n-aria="nav.back" aria-label="Voltar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <button id="topbar-brand" class="brand-btn" type="button">
+          <img src="./assets/imagens/logo.svg" alt="Muxora" />
+          <span>Muxora</span>
+        </button>
+      </div>
+      <div class="topbar-right">
+        <select id="lang-select" class="lang-select" aria-label="Language">
+          <option value="pt">PT</option>
+          <option value="en">EN</option>
+          <option value="es">ES</option>
+        </select>
+        <button id="theme-toggle" class="icon-btn" type="button" data-i18n-aria="nav.theme" aria-label="Alternar tema"></button>
+        <button id="menu-btn" class="icon-btn" type="button" data-i18n-aria="nav.menu" aria-label="Menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- HOME VIEW (Clean cascading FROM -> TO layout inspired by sketch) -->
+      <section id="view-home" class="view is-active">
+        <div class="home-hero">
+          <div class="badge-row"><span class="badge-dot"></span><span data-i18n="home.badge">100% local · offline</span></div>
+          <h1 class="home-title" data-i18n="home.title">Conversor Universal</h1>
+          <p class="home-sub" data-i18n="home.subtitle">Converta, comprima, corte, grave, descompacte e junte arquivos direto no navegador. Nenhum dado sai do dispositivo.</p>
+          <div class="hero-actions">
+            <button id="home-select-btn" class="btn btn-primary" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span data-i18n="home.selectBtn">Selecionar Arquivos</span>
+            </button>
+            <button id="home-zip-btn" class="btn" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg>
+              <span data-i18n="home.zipBtn">Abrir ZIP</span>
+            </button>
+          </div>
+          <input id="home-file-input" type="file" multiple hidden />
+          <input id="home-zip-input" type="file" accept=".zip,.gz,.apk,.rar,.iso" hidden />
+        </div>
+
+        <!-- Optional Direct URL Bar -->
+        <div class="url-bar">
+          <input id="home-url-input" type="url" data-i18n-placeholder="home.urlPlaceholder" placeholder="Colar link direto sem proteção..." />
+          <button id="home-url-btn" class="btn btn-sm btn-info" type="button" data-i18n="home.urlBtn">Abrir link</button>
+        </div>
+        <p class="url-hint" data-i18n="home.urlHint">Links bloqueados por CORS ou DRM não podem ser baixados direto pelo navegador.</p>
+
+        <!-- Minimal Dropzone -->
+        <div id="home-drop" class="dropzone" role="button" tabindex="0">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><polyline points="7 8 12 3 17 8"/><path d="M5 17v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2"/></svg>
+          <p data-i18n="home.dropHint">Ou arraste e solte arquivos aqui</p>
+        </div>
+
+        <!-- Core Cascading Conversion Flow Cards -->
+        <div class="flow-stack">
+          <button class="flow-card" type="button" data-nav="image">
+            <div class="flow-meta">
+              <strong data-i18n="home.cardImage.title">Imagem</strong>
+              <span data-i18n="home.cardImage.sub">AVIF, WebP, PNG, JPG, SVG, Expandir 4x e Corte</span>
+            </div>
+            <div class="flow-visual">
+              <span class="flow-chip">PNG</span>
+              <svg class="flow-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+              <span class="flow-chip is-blue">SVG</span>
+            </div>
+          </button>
+
+          <button class="flow-card" type="button" data-nav="video">
+            <div class="flow-meta">
+              <strong data-i18n="home.cardVideo.title">Vídeo &amp; GIF</strong>
+              <span data-i18n="home.cardVideo.sub">Corte central, mudo, trocar áudio e GIF animado</span>
+            </div>
+            <div class="flow-visual">
+              <span class="flow-chip">GIF</span>
+              <svg class="flow-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+              <span class="flow-chip is-green">MP4</span>
+            </div>
+          </button>
+
+          <button class="flow-card" type="button" data-nav="archive">
+            <div class="flow-meta">
+              <strong data-i18n="home.cardCompress.title">Comprimir</strong>
+              <span data-i18n="home.cardCompress.sub">Reduza peso de mídia ou crie pacotes ZIP locais</span>
+            </div>
+            <div class="flow-visual">
+              <span class="flow-chip">100%</span>
+              <svg class="flow-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+              <span class="flow-chip is-green">45%</span>
+            </div>
+          </button>
+
+          <button class="flow-card" type="button" data-nav="audio">
+            <div class="flow-meta">
+              <strong data-i18n="home.cardAudio.title">Áudio &amp; Extração</strong>
+              <span data-i18n="home.cardAudio.sub">Extrair som, gravar microfone e áudio para vídeo</span>
+            </div>
+            <div class="flow-visual">
+              <span class="flow-chip">MP4</span>
+              <svg class="flow-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+              <span class="flow-chip is-blue">WAV</span>
+            </div>
+          </button>
+
+          <button class="flow-card is-wide" type="button" data-nav="pdf">
+            <div class="flow-meta">
+              <strong data-i18n="home.cardDocs.title">PDF → Vídeo · Código &amp; ZIP</strong>
+              <span data-i18n="home.cardDocs.sub">Descompactar 1º nível, juntar HTML+CSS+JS e SVG→JS</span>
+            </div>
+            <div class="flow-visual">
+              <span class="flow-chip">PDF</span>
+              <svg class="flow-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+              <span class="flow-chip is-amber">MP4 · JS</span>
+            </div>
+          </button>
+        </div>
+
+        <!-- Secondary Discreet Local AI Entry (Robot SVG from sketch) -->
+        <button class="ai-bar" type="button" data-nav="ai">
+          <div class="ai-bar-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--text)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="4" y="8" width="16" height="11" rx="3"/>
+              <line x1="12" y1="8" x2="12" y2="4"/>
+              <circle cx="12" cy="3" r="1"/>
+              <circle cx="9" cy="13.5" r="1" fill="currentColor"/>
+              <circle cx="15" cy="13.5" r="1" fill="currentColor"/>
+              <path d="M9 17h6"/>
+            </svg>
+          </div>
+          <div class="flow-meta">
+            <strong data-i18n="home.ai.title">IA Local &amp; Modelos</strong>
+            <span data-i18n="home.ai.sub">Ferramenta secundária: cortador de prompt, chat e modelos leves</span>
+          </div>
+          <span class="ai-bar-cta" data-i18n="home.ai.cta">Abrir</span>
+        </button>
+      </section>
+
+      <!-- IMAGE STUDIO VIEW -->
+      <section id="view-image" class="view">
+        <div class="view-head">
+          <h1 data-i18n="img.title">Estúdio de Imagem</h1>
+          <p data-i18n="img.sub">Converta, comprima, expanda (2x–4x), corte e limpe metadados EXIF.</p>
+        </div>
+
+        <div class="seg-tabs">
+          <button class="seg-tab is-active" type="button" data-img-tab="convert" data-i18n="img.tabConvert">Converter</button>
+          <button class="seg-tab" type="button" data-img-tab="compress" data-i18n="img.tabCompress">Comprimir</button>
+          <button class="seg-tab" type="button" data-img-tab="upscale" data-i18n="img.tabUpscale">Expandir</button>
+          <button class="seg-tab" type="button" data-img-tab="vector" data-i18n="img.tabVector">Vetor / JS</button>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+          <button id="img-add-btn" class="btn btn-sm" type="button" data-i18n="common.addFiles">Adicionar arquivos</button>
+          <button id="img-clear-btn" class="btn btn-sm btn-danger" type="button" data-i18n="common.clearAll">Limpar fila</button>
+          <span class="pill is-green" data-i18n="common.exifClean">EXIF removido</span>
+          <input id="img-input" type="file" accept="image/*" multiple hidden />
+        </div>
+
+        <div id="img-avif-warn" class="notice is-warn" style="display:none;" data-i18n="img.avifFallback"></div>
+        <div id="img-queue" class="file-list"></div>
+
+        <div class="panel">
+          <div class="grid-2">
+            <div class="field">
+              <label for="img-format" data-i18n="img.format">Formato de saída</label>
+              <select id="img-format" class="select">
+                <option value="webp">WebP</option>
+                <option value="avif">AVIF (auto fallback WebP)</option>
+                <option value="png">PNG</option>
+                <option value="jpeg">JPG</option>
+                <option value="gif">GIF (offline LZW)</option>
+                <option value="svg-exact">SVG (exato)</option>
+                <option value="svg-vector">SVG (vetor geométrico)</option>
+                <option value="js">JS Module (.js)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="img-quality" data-i18n="img.quality">Qualidade</label>
+              <div class="range-wrap">
+                <input id="img-quality" type="range" min="15" max="100" value="82" />
+                <span id="img-quality-val" class="mono-val">82%</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="img-upscale-box" class="grid-2" style="display:none;margin-top:12px;">
+            <div class="field">
+              <label for="img-upscale-factor" data-i18n="img.upscaleFactor">Fator de expansão</label>
+              <select id="img-upscale-factor" class="select">
+                <option value="2">2x</option>
+                <option value="3">3x</option>
+                <option value="4">4x</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="img-sharpen" data-i18n="img.sharpen">Nitidez pós-escala</label>
+              <div class="range-wrap">
+                <input id="img-sharpen" type="range" min="0" max="100" value="35" />
+                <span id="img-sharpen-val" class="mono-val">35%</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="img-vec-box" class="field" style="display:none;margin-top:12px;">
+            <label for="img-vec-detail" data-i18n="img.detail">Detalhe do vetor</label>
+            <div class="range-wrap">
+              <input id="img-vec-detail" type="range" min="12" max="64" value="32" />
+              <span id="img-vec-val" class="mono-val">32</span>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-top:12px;">
+            <div class="field">
+              <label for="img-size-mode">Resolução</label>
+              <select id="img-size-mode" class="select">
+                <option value="original" data-i18n="common.modeOriginal">Original</option>
+                <option value="max" data-i18n="common.modeMax">Lado único</option>
+                <option value="exact" data-i18n="common.modeExact">Exato X × Y</option>
+              </select>
+            </div>
+            <div id="img-max-wrap" class="field" style="display:none;">
+              <label for="img-max-side" data-i18n="common.maxSide">Lado máx. (px)</label>
+              <input id="img-max-side" class="input" type="number" value="1280" min="16" max="8192" />
+            </div>
+          </div>
+
+          <div id="img-exact-wrap" class="grid-2" style="display:none;margin-top:12px;">
+            <div class="field">
+              <label for="img-exact-w" data-i18n="common.width">Largura (X px)</label>
+              <input id="img-exact-w" class="input" type="number" placeholder="1080" min="1" max="8192" />
+            </div>
+            <div class="field">
+              <label for="img-exact-h" data-i18n="common.height">Altura (Y px)</label>
+              <input id="img-exact-h" class="input" type="number" placeholder="1080" min="1" max="8192" />
+            </div>
+            <label class="switch" style="grid-column:1 / -1;">
+              <input id="img-keep-ratio" type="checkbox" checked />
+              <span data-i18n="common.keepRatio">Manter proporção</span>
+            </label>
+          </div>
+        </div>
+
+        <button id="img-export-btn" class="btn btn-primary btn-block" type="button" disabled data-i18n="img.exportBtn">Exportar Imagem</button>
+      </section>
+
+      <!-- VIDEO & GIF VIEW -->
+      <section id="view-video" class="view">
+        <div class="view-head">
+          <h1 data-i18n="vid.title">Editor de Vídeo &amp; GIF</h1>
+          <p data-i18n="vid.sub">Corte início/fim, corte central, remova ou troque o áudio, extraia fotos ou gere GIF.</p>
+        </div>
+
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px;">
+          <button id="vid-select-btn" class="btn btn-sm" type="button" data-i18n="vid.selectBtn">Selecionar Vídeo ou GIF</button>
+          <span id="vid-info" style="font-size:12.5px;color:var(--text-muted);font-family:var(--font-mono);"></span>
+          <input id="vid-input" type="file" accept="video/*,image/gif" hidden />
+        </div>
+
+        <div id="vid-gif-notice" class="notice is-info" style="display:none;">GIF loaded — ready to convert into WebM/MP4 video loop.</div>
+        <video id="vid-player" class="video-preview" controls playsinline></video>
+
+        <div class="panel" style="margin-top:14px;">
+          <div class="panel-title">
+            <span data-i18n="vid.timeline">Linha do tempo</span>
+            <span style="font-family:var(--font-mono);font-size:12px;color:var(--text-muted);">
+              <span data-i18n="vid.removed">Removido</span>: <strong id="vid-removed-val">00:00</strong> ·
+              <span data-i18n="vid.finalDur">Duração final</span>: <strong id="vid-final-val">00:00</strong>
+            </span>
+          </div>
+          <div class="timeline-bar">
+            <div id="vid-tl-active" class="timeline-active"></div>
+            <div id="vid-tl-cut" class="timeline-cut" style="display:none;"></div>
+            <div id="vid-tl-head" class="timeline-head"></div>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label for="vid-start" data-i18n="vid.start">Início (s)</label><input id="vid-start" class="input" type="number" step="0.1" min="0" value="0" /></div>
+            <div class="field"><label for="vid-end" data-i18n="vid.end">Fim (s)</label><input id="vid-end" class="input" type="number" step="0.1" min="0" value="10" /></div>
+          </div>
+          <label class="switch" style="margin-top:12px;">
+            <input id="vid-cut-on" type="checkbox" />
+            <span data-i18n="vid.centralCut">Corte central (remover meio)</span>
+          </label>
+          <div class="grid-2" style="margin-top:8px;">
+            <div class="field"><label for="vid-cut-start" data-i18n="vid.cutStart">Início do corte (s)</label><input id="vid-cut-start" class="input" type="number" step="0.1" min="0" value="0" /></div>
+            <div class="field"><label for="vid-cut-end" data-i18n="vid.cutEnd">Fim do corte (s)</label><input id="vid-cut-end" class="input" type="number" step="0.1" min="0" value="0" /></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="grid-2">
+            <div class="field">
+              <label for="vid-export-mode" data-i18n="vid.exportMode">Saída</label>
+              <select id="vid-export-mode" class="select">
+                <option value="video" data-i18n="vid.modeVideo">Vídeo (WebM / MP4)</option>
+                <option value="gif" data-i18n="vid.modeGif">GIF Animado</option>
+                <option value="audio" data-i18n="vid.modeAudio">Apenas áudio</option>
+                <option value="frame" data-i18n="vid.modeFrame">Extrair foto (frame)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="vid-audio-mode" data-i18n="vid.audioMode">Faixa de áudio</label>
+              <select id="vid-audio-mode" class="select">
+                <option value="keep" data-i18n="vid.audioKeep">Manter original</option>
+                <option value="mute" data-i18n="vid.audioMute">Remover áudio (mudo)</option>
+                <option value="replace" data-i18n="vid.audioReplace">Trocar / adicionar áudio</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="vid-replace-wrap" style="display:none;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;">
+            <label class="btn btn-sm" style="cursor:pointer;">
+              <span>+ Áudio</span>
+              <input id="vid-audio-input" type="file" accept="audio/*" hidden />
+            </label>
+            <span id="vid-audio-name" style="font-size:12px;color:var(--text-muted);">—</span>
+            <input id="vid-audio-vol" type="range" min="0" max="100" value="100" />
+          </div>
+
+          <div class="grid-3" style="margin-top:12px;">
+            <div class="field"><label for="vid-res-w" data-i18n="common.width">Largura (X px)</label><input id="vid-res-w" class="input" type="number" placeholder="Original" /></div>
+            <div class="field"><label for="vid-res-h" data-i18n="common.height">Altura (Y px)</label><input id="vid-res-h" class="input" type="number" placeholder="Original" /></div>
+            <div class="field"><label for="vid-bitrate" data-i18n="vid.bitrate">Bitrate (kbps)</label><input id="vid-bitrate" class="input" type="number" value="2500" min="300" max="12000" /></div>
+          </div>
+          <label class="switch" style="margin-top:8px;">
+            <input id="vid-keep-ratio" type="checkbox" checked />
+            <span data-i18n="common.keepRatio">Manter proporção</span>
+          </label>
+
+          <div id="vid-gif-opts" class="grid-2" style="display:none;margin-top:12px;">
+            <div class="field"><label for="vid-gif-fps" data-i18n="vid.gifFps">FPS do GIF</label><input id="vid-gif-fps" class="input" type="number" value="6" min="2" max="12" /></div>
+            <div class="field"><label for="vid-gif-w" data-i18n="vid.gifWidth">Largura do GIF (px)</label><input id="vid-gif-w" class="input" type="number" value="320" min="120" max="480" /></div>
+          </div>
+
+          <div id="vid-frame-opts" class="field" style="display:none;margin-top:12px;">
+            <label for="vid-frame-fmt">Formato da foto</label>
+            <select id="vid-frame-fmt" class="select">
+              <option value="png">PNG</option>
+              <option value="jpg">JPG</option>
+              <option value="webp">WebP</option>
+            </select>
+          </div>
+          <p style="margin:10px 0 0;font-size:12px;color:var(--text-faint);" data-i18n="vid.formatNote"></p>
+        </div>
+
+        <div id="vid-progress-wrap" style="display:none;margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:12.5px;" data-i18n="vid.recording">Processando...</span>
+            <button id="vid-cancel-btn" class="btn btn-sm btn-danger" type="button" data-i18n="common.cancel">Cancelar</button>
+          </div>
+          <div class="progress"><div id="vid-progress-fill" class="progress-fill"></div></div>
+        </div>
+
+        <button id="vid-export-btn" class="btn btn-primary btn-block" type="button" disabled data-i18n="vid.exportBtn">Exportar Vídeo</button>
+      </section>
+
+      <!-- AUDIO STUDIO VIEW -->
+      <section id="view-audio" class="view">
+        <div class="view-head">
+          <h1 data-i18n="aud.title">Estúdio de Áudio</h1>
+          <p data-i18n="aud.sub">Grave pelo microfone, corte, ajuste volume/fade, extraia de vídeos ou gere vídeo estático.</p>
+        </div>
+
+        <!-- Mic Recorder (Off by default!) -->
+        <div class="panel">
+          <div class="panel-title">
+            <span data-i18n="aud.recTitle">Gravador de Microfone</span>
+            <span id="aud-rec-timer" class="mono-val">00:00</span>
+          </div>
+          <canvas id="aud-rec-wave" class="wave-canvas" width="600" height="92"></canvas>
+          <p style="margin:8px 0 12px;font-size:12px;color:var(--text-faint);" data-i18n="aud.recNote"></p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button id="aud-rec-start" class="btn btn-sm btn-primary" type="button" data-i18n="aud.recStart">Iniciar gravação</button>
+            <button id="aud-rec-pause" class="btn btn-sm" type="button" disabled data-i18n="aud.recPause">Pausar</button>
+            <button id="aud-rec-stop" class="btn btn-sm btn-danger" type="button" disabled data-i18n="aud.recStop">Finalizar</button>
+            <button id="aud-rec-use" class="btn btn-sm btn-info" type="button" disabled data-i18n="aud.recUse">Usar no editor</button>
+            <button id="aud-rec-dl" class="btn btn-sm" type="button" disabled data-i18n="common.download">Baixar</button>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px;">
+          <button id="aud-select-btn" class="btn btn-sm" type="button" data-i18n="aud.selectBtn">Selecionar Áudio ou Vídeo</button>
+          <span id="aud-info" style="font-size:12.5px;color:var(--text-muted);font-family:var(--font-mono);"></span>
+          <input id="aud-input" type="file" accept="audio/*,video/*" hidden />
+        </div>
+
+        <div id="aud-vid-extra" style="display:none;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+          <button id="aud-extract-frame" class="btn btn-sm" type="button" data-i18n="aud.extractFrameBtn">Extrair Frame do Vídeo</button>
+          <button id="aud-use-frame" class="btn btn-sm btn-info" type="button" data-i18n="aud.a2vUseFrame">Usar frame do vídeo</button>
+        </div>
+
+        <div class="panel">
+          <canvas id="aud-wave" class="wave-canvas"></canvas>
+          <div class="grid-2" style="margin-top:12px;">
+            <div class="field"><label for="aud-start" data-i18n="vid.start">Início (s)</label><input id="aud-start" class="input" type="number" step="0.1" value="0" /></div>
+            <div class="field"><label for="aud-end" data-i18n="vid.end">Fim (s)</label><input id="aud-end" class="input" type="number" step="0.1" value="0" /></div>
+          </div>
+          <label class="switch" style="margin-top:8px;">
+            <input id="aud-cut-on" type="checkbox" />
+            <span data-i18n="vid.centralCut">Corte central</span>
+          </label>
+          <div class="grid-2">
+            <div class="field"><label for="aud-cut-start" data-i18n="vid.cutStart">Início do corte</label><input id="aud-cut-start" class="input" type="number" step="0.1" value="0" /></div>
+            <div class="field"><label for="aud-cut-end" data-i18n="vid.cutEnd">Fim do corte</label><input id="aud-cut-end" class="input" type="number" step="0.1" value="0" /></div>
+          </div>
+
+          <div class="grid-3" style="margin-top:12px;">
+            <div class="field">
+              <label for="aud-gain" data-i18n="aud.gain">Ganho / Volume</label>
+              <div class="range-wrap">
+                <input id="aud-gain" type="range" min="0" max="200" value="100" />
+                <span id="aud-gain-val" class="mono-val">100%</span>
+              </div>
+            </div>
+            <div class="field"><label for="aud-fade-in" data-i18n="aud.fadeIn">Fade In (s)</label><input id="aud-fade-in" class="input" type="number" step="0.1" value="0" min="0" /></div>
+            <div class="field"><label for="aud-fade-out" data-i18n="aud.fadeOut">Fade Out (s)</label><input id="aud-fade-out" class="input" type="number" step="0.1" value="0" min="0" /></div>
+          </div>
+
+          <div class="grid-3" style="margin-top:12px;">
+            <div class="field">
+              <label for="aud-fmt" data-i18n="aud.format">Formato</label>
+              <select id="aud-fmt" class="select">
+                <option value="wav">WAV (16-bit lossless)</option>
+                <option value="opus">WebM / OGG Opus</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="aud-sr" data-i18n="aud.sampleRate">Taxa de amostragem</label>
+              <select id="aud-sr" class="select">
+                <option value="48000">48 kHz</option>
+                <option value="44100" selected>44.1 kHz</option>
+                <option value="22050">22 kHz</option>
+                <option value="16000">16 kHz</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="aud-ch" data-i18n="aud.channels">Canais</label>
+              <select id="aud-ch" class="select">
+                <option value="stereo" data-i18n="aud.stereo">Estéreo</option>
+                <option value="mono" data-i18n="aud.mono">Mono</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-top:12px;">
+            <div class="field"><label for="aud-kbps">Opus Bitrate (kbps)</label><input id="aud-kbps" class="input" type="number" value="96" min="24" max="256" /></div>
+            <div class="field"><label data-i18n="aud.estSize">Tamanho estimado</label><div id="aud-est-size" class="input" style="display:flex;align-items:center;font-family:var(--font-mono);">—</div></div>
+          </div>
+          <p style="margin:10px 0 0;font-size:12px;color:var(--text-faint);" data-i18n="aud.codecNote"></p>
+        </div>
+
+        <button id="aud-export-btn" class="btn btn-primary btn-block" type="button" disabled style="margin-bottom:16px;" data-i18n="aud.exportBtn">Exportar Áudio</button>
+
+        <!-- Audio -> Static Video -->
+        <div class="panel">
+          <div class="panel-title"><span data-i18n="aud.a2vTitle">Áudio para Vídeo Estático</span></div>
+          <div class="grid-3">
+            <div class="field"><label for="aud-a2v-color" data-i18n="aud.a2vBgColor">Cor de fundo</label><input id="aud-a2v-color" class="input" type="color" value="#09090B" style="padding:4px;" /></div>
+            <div class="field"><label for="aud-a2v-w" data-i18n="common.width">Largura (X px)</label><input id="aud-a2v-w" class="input" type="number" value="1280" /></div>
+            <div class="field"><label for="aud-a2v-h" data-i18n="common.height">Altura (Y px)</label><input id="aud-a2v-h" class="input" type="number" value="720" /></div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
+            <label class="btn btn-sm" style="cursor:pointer;">
+              <span data-i18n="aud.a2vBgImg">Imagem de capa</span>
+              <input id="aud-cover-input" type="file" accept="image/*" hidden />
+            </label>
+            <button id="aud-cover-save" class="btn btn-sm" type="button" disabled data-i18n="aud.a2vSaveBg">Baixar imagem de capa</button>
+            <button id="aud-a2v-btn" class="btn btn-sm btn-info" type="button" disabled data-i18n="aud.exportA2vBtn">Gerar Vídeo com Áudio</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ARCHIVE / ZIP VIEW -->
+      <section id="view-archive" class="view">
+        <div class="view-head">
+          <h1 data-i18n="arc.title">Arquivos &amp; Compactador Universal</h1>
+          <p data-i18n="arc.sub">Descompacte ZIP no 1º nível, navegue em sub-ZIPs com botão Voltar ou crie pacotes ZIP.</p>
+        </div>
+
+        <div class="panel">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;">
+            <button id="arc-open-btn" class="btn btn-sm btn-primary" type="button" data-i18n="arc.openBtn">Abrir Arquivo Compactado</button>
+            <button id="arc-back-btn" class="btn btn-sm" type="button" disabled data-i18n="arc.unzipBack">Voltar pasta/ZIP</button>
+            <button id="arc-help-btn" class="btn btn-sm" type="button" data-i18n="arc.helpBtn">Ajuda para descompactar</button>
+            <input id="arc-open-input" type="file" accept=".zip,.gz,.apk,.rar,.iso,.jar,.epub" hidden />
+          </div>
+          <div style="font-size:12px;color:var(--text-faint);font-family:var(--font-mono);margin-bottom:10px;">
+            <span data-i18n="arc.currentLevel">Nível atual</span>: <span id="arc-path">—</span>
+          </div>
+          <div id="arc-notice" class="notice is-warn" style="display:none;"></div>
+          <div id="arc-list" class="file-list"></div>
+          <p style="margin:8px 0 0;font-size:12px;color:var(--text-faint);" data-i18n="arc.heavyWarning"></p>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><span data-i18n="arc.buildZipBtn">Compactar em ZIP</span></div>
+          <div class="grid-2" style="margin-bottom:12px;">
+            <div class="field"><label for="arc-zip-name" data-i18n="arc.zipName">Nome do pacote ZIP</label><input id="arc-zip-name" class="input" type="text" value="muxora-archive.zip" /></div>
+            <div class="field" style="justify-content:flex-end;"><button id="arc-pack-btn" class="btn" type="button" data-i18n="arc.createBtn">Adicionar p/ Criar ZIP</button></div>
+          </div>
+          <input id="arc-pack-input" type="file" multiple hidden />
+          <div id="arc-pack-list" class="file-list"></div>
+          <button id="arc-build-btn" class="btn btn-primary btn-block" type="button" disabled data-i18n="arc.buildZipBtn">Compactar em ZIP</button>
+        </div>
+      </section>
+
+      <!-- BUNDLER / CODE VIEW -->
+      <section id="view-bundler" class="view">
+        <div class="view-head">
+          <h1 data-i18n="bnd.title">Código &amp; Bundle</h1>
+          <p data-i18n="bnd.sub">Junte HTML + CSS + JS (+ imagens/SVG) em um único arquivo HTML ou converta imagem/SVG em módulo JS.</p>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+          <button id="bnd-add-btn" class="btn btn-sm" type="button" data-i18n="bnd.selectBtn">Adicionar HTML, CSS, JS, SVG ou Imagens</button>
+          <input id="bnd-input" type="file" accept=".html,.htm,.css,.js,.mjs,.svg,.png,.jpg,.jpeg,.webp,.gif,.avif" multiple hidden />
+        </div>
+        <div id="bnd-list" class="file-list"></div>
+        <div class="panel">
+          <div class="field" style="margin-bottom:12px;">
+            <label for="bnd-js-mode" data-i18n="bnd.exportMode">Formato do módulo JS</label>
+            <select id="bnd-js-mode" class="select">
+              <option value="esm" data-i18n="bnd.esm">ES Module (export default)</option>
+              <option value="global" data-i18n="bnd.global">Script global (window.MUXORA_ASSET)</option>
+            </select>
+          </div>
+          <div class="grid-2">
+            <button id="bnd-build-btn" class="btn btn-primary" type="button" disabled data-i18n="bnd.bundleBtn">Gerar HTML Único</button>
+            <button id="bnd-js-btn" class="btn btn-info" type="button" disabled data-i18n="bnd.toJsBtn">Converter Mídia → JS</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PDF & SLIDES VIEW -->
+      <section id="view-pdf" class="view">
+        <div class="view-head">
+          <h1 data-i18n="pdf.title">PDF &amp; Slides</h1>
+          <p data-i18n="pdf.sub">Extraia imagens JPEG e texto de PDFs, monte PDF multipágina a partir de imagens ou gere PDF → Vídeo.</p>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+          <button id="pdf-open-btn" class="btn btn-sm btn-primary" type="button" data-i18n="pdf.openPdf">Abrir PDF</button>
+          <button id="pdf-imgs-btn" class="btn btn-sm" type="button" data-i18n="pdf.openImgs">Imagens → PDF</button>
+          <input id="pdf-input" type="file" accept="application/pdf,.pdf" hidden />
+          <input id="pdf-imgs-input" type="file" accept="image/*" multiple hidden />
+        </div>
+        <div id="pdf-status"></div>
+        <div class="panel">
+          <div class="field" style="margin-bottom:12px;">
+            <label for="pdf-slide-dur" data-i18n="pdf.durationPerSlide">Segundos por slide</label>
+            <input id="pdf-slide-dur" class="input" type="number" step="0.5" min="1" max="10" value="2.5" />
+          </div>
+          <div class="grid-3">
+            <button id="pdf-extract-btn" class="btn" type="button" disabled data-i18n="pdf.extractBtn">Extrair Imagens &amp; Texto</button>
+            <button id="pdf-build-btn" class="btn btn-primary" type="button" disabled data-i18n="pdf.buildPdfBtn">Gerar PDF das Imagens</button>
+            <button id="pdf-tovid-btn" class="btn btn-info" type="button" disabled data-i18n="pdf.toVideoBtn">Transformar em Vídeo</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- COMPLETED RESULTS VIEW -->
+      <section id="view-results" class="view">
+        <div class="view-head">
+          <h1 data-i18n="res.title">Concluído</h1>
+          <p data-i18n="res.sub">Seus arquivos foram processados localmente.</p>
+        </div>
+        <div id="res-list" class="file-list"></div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;">
+          <button id="res-dl-all" class="btn btn-primary" type="button" disabled><span>Baixar todos</span></button>
+          <button id="res-help-btn" class="btn" type="button" data-i18n="arc.helpBtn">Ajuda para descompactar</button>
+          <button id="res-again-btn" class="btn" type="button" data-i18n="res.convertAgain">Converter novamente</button>
+        </div>
+      </section>
+
+      <!-- SECONDARY LOCAL AI HUB -->
+      <section id="view-ai" class="view">
+        <div class="view-head">
+          <h1 data-i18n="ai.title">IA Local &amp; Ferramentas de Prompt</h1>
+          <p data-i18n="ai.sub">Área secundária. Ferramentas leves offline, diagnóstico de hardware e cortador de prompt.</p>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><span data-i18n="ai.cutterTitle">Cortador / Limpador de Prompt</span><span id="ai-prompt-stats" class="pill">—</span></div>
+          <div class="field" style="margin-bottom:10px;">
+            <textarea id="ai-prompt-in" class="textarea" data-i18n-placeholder="ai.cutterPlaceholder"></textarea>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+            <button id="ai-cut-btn" class="btn btn-sm btn-primary" type="button" data-i18n="ai.cutterBtn">Limpar e Comprimir Prompt</button>
+            <button id="ai-copy-btn" class="btn btn-sm" type="button" data-i18n="common.copy">Copiar</button>
+          </div>
+          <div class="field">
+            <label for="ai-prompt-out" data-i18n="ai.cutterResult">Prompt otimizado</label>
+            <textarea id="ai-prompt-out" class="textarea" readonly></textarea>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><span data-i18n="ai.chatTitle">Assistente Offline do Muxora</span></div>
+          <div id="ai-chat-log" class="chat-log"></div>
+          <div style="display:flex;gap:8px;">
+            <input id="ai-chat-in" class="input" type="text" data-i18n-placeholder="ai.chatPlaceholder" />
+            <button id="ai-chat-send" class="btn btn-sm btn-info" type="button" data-i18n="ai.chatSend">Enviar</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><span data-i18n="ai.hwTitle">Hardware &amp; Recursos da Máquina</span></div>
+          <div class="grid-3" style="margin-bottom:12px;">
+            <div class="field"><label data-i18n="ai.hwThreads">Threads</label><div id="ai-hw-threads" class="input" style="display:flex;align-items:center;font-family:var(--font-mono);">—</div></div>
+            <div class="field"><label data-i18n="ai.hwMem">RAM</label><div id="ai-hw-mem" class="input" style="display:flex;align-items:center;font-family:var(--font-mono);">—</div></div>
+            <div class="field"><label data-i18n="ai.hwGpu">WebGPU</label><div id="ai-hw-gpu" class="input" style="display:flex;align-items:center;font-family:var(--font-mono);">—</div></div>
+          </div>
+          <div class="field">
+            <label for="ai-budget" data-i18n="ai.hwBudget">Limite de uso local desejado</label>
+            <div class="range-wrap">
+              <input id="ai-budget" type="range" min="15" max="90" value="40" />
+              <span id="ai-budget-val" class="mono-val">40%</span>
+            </div>
+          </div>
+          <div class="notice" style="margin-top:12px;margin-bottom:0;" data-i18n="ai.modelsNote"></div>
+        </div>
+      </section>
+
+      <!-- HISTORY VIEW (RAM-only) -->
+      <section id="view-history" class="view">
+        <div class="view-head">
+          <h1 data-i18n="hist.title">Histórico da Sessão</h1>
+          <p data-i18n="hist.sub">Mantido apenas na memória RAM. Apaga ao fechar a aba.</p>
+        </div>
+        <div style="margin-bottom:12px;">
+          <button id="hist-clear-btn" class="btn btn-sm btn-danger" type="button" data-i18n="hist.clear">Limpar histórico</button>
+        </div>
+        <div id="hist-list" class="file-list"></div>
+      </section>
+
+      <!-- PRIVACY VIEW -->
+      <section id="view-privacy" class="view">
+        <div class="view-head">
+          <h1 data-i18n="priv.title">Política de Privacidade</h1>
+        </div>
+        <div class="panel check-list">
+          <p style="margin:0" data-i18n="priv.p1"></p>
+          <p style="margin:0" data-i18n="priv.p2"></p>
+          <p style="margin:0" data-i18n="priv.p3"></p>
+          <p style="margin:0" data-i18n="priv.p4"></p>
+          <p style="margin:0" data-i18n="priv.p5"></p>
+        </div>
+      </section>
+    </main>
+
+    <!-- Minimal Footer with Projects Ecosystem trigger -->
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="badge-dot"></span>
+          <span id="offline-status" data-i18n="home.offlineLoading">Sincronizando offline...</span>
+        </div>
+        <div class="footer-links">
+          <button class="footer-link" type="button" data-nav="history" data-i18n="nav.history">Histórico</button>
+          <button class="footer-link" type="button" id="footer-help-zip" data-i18n="home.helpZip">Ajuda ZIP</button>
+          <button class="footer-link" type="button" data-nav="privacy" data-i18n="home.privacy">Privacidade</button>
+          <button class="btn btn-sm" type="button" data-eco-open data-i18n="nav.projects">Projetos</button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Slide-out Top-Right Menu Drawer -->
+  <div id="drawer-backdrop" class="drawer-backdrop"></div>
+  <aside id="drawer" class="drawer" aria-label="Navigation menu">
+    <div class="drawer-head">
+      <strong style="font-size:15px;">Muxora</strong>
+      <button id="drawer-close" class="icon-btn" type="button" data-i18n-aria="nav.close" aria-label="Fechar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <nav class="drawer-nav">
+      <button class="drawer-item is-active" type="button" data-nav="home" data-i18n="nav.home">Início</button>
+      <button class="drawer-item" type="button" data-nav="image" data-i18n="nav.image">Imagem</button>
+      <button class="drawer-item" type="button" data-nav="video" data-i18n="nav.video">Vídeo &amp; GIF</button>
+      <button class="drawer-item" type="button" data-nav="audio" data-i18n="nav.audio">Áudio</button>
+      <button class="drawer-item" type="button" data-nav="archive" data-i18n="nav.archive">Arquivos &amp; ZIP</button>
+      <button class="drawer-item" type="button" data-nav="bundler" data-i18n="nav.bundler">Código &amp; Bundle</button>
+      <button class="drawer-item" type="button" data-nav="pdf" data-i18n="nav.pdf">PDF &amp; Slides</button>
+      <div class="drawer-sep"></div>
+      <button class="drawer-item" type="button" data-nav="ai" data-i18n="nav.ai">IA Local</button>
+      <button class="drawer-item" type="button" data-nav="history" data-i18n="nav.history">Histórico</button>
+      <button class="drawer-item" type="button" data-nav="privacy" data-i18n="nav.privacy">Privacidade</button>
+      <button class="drawer-item" type="button" data-eco-open data-i18n="nav.projects">Projetos</button>
+    </nav>
+  </aside>
+
+  <!-- Floating 3-Dot Context Menu -->
+  <div id="context-menu" class="menu-popover" role="menu"></div>
+
+  <!-- Crop / Rotate / Color Eraser Modal -->
+  <div id="crop-modal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 data-i18n="img.editorTitle">Editor de Corte &amp; Borracha de Fundo</h2>
+        <button class="icon-btn" type="button" data-close-crop aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="crop-stage"><canvas id="crop-canvas"></canvas></div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
+          <button class="btn btn-sm" type="button" data-crop-ratio="free">Free</button>
+          <button class="btn btn-sm" type="button" data-crop-ratio="1:1">1:1</button>
+          <button class="btn btn-sm" type="button" data-crop-ratio="4:3">4:3</button>
+          <button class="btn btn-sm" type="button" data-crop-ratio="16:9">16:9</button>
+          <button class="btn btn-sm" type="button" data-crop-ratio="9:16">9:16</button>
+          <button class="btn btn-sm" type="button" data-crop-ratio="4:5">4:5</button>
+          <button id="crop-rotate" class="btn btn-sm" type="button" data-i18n="img.rotate">Girar 90°</button>
+          <button id="crop-flip" class="btn btn-sm" type="button" data-i18n="img.flipH">Espelhar H</button>
+        </div>
+        <div class="panel" style="margin-bottom:0;">
+          <label class="switch" style="margin-bottom:8px;">
+            <input id="crop-eraser-on" type="checkbox" />
+            <span data-i18n="img.eraserToggle">Ativar borracha por cor</span>
+          </label>
+          <div class="grid-3">
+            <div class="field"><label for="crop-eraser-color" data-i18n="img.eraserColor">Cor</label><input id="crop-eraser-color" class="input" type="color" value="#FFFFFF" style="padding:4px;" /></div>
+            <div class="field"><label for="crop-eraser-tol" data-i18n="img.eraserTolerance">Tolerância</label><input id="crop-eraser-tol" class="input" type="range" min="4" max="60" value="18" /></div>
+            <div class="field" style="justify-content:flex-end;"><button id="crop-erase-btn" class="btn btn-sm btn-info" type="button">Apagar cor</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-sm" type="button" data-close-crop data-i18n="common.cancel">Cancelar</button>
+        <button id="crop-apply" class="btn btn-sm btn-primary" type="button" data-i18n="common.apply">Aplicar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Preview / Before-After Modal -->
+  <div id="preview-modal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="preview-title">Preview</h2>
+        <button class="icon-btn" type="button" data-close-modal aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div id="preview-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Visual ZIP Help Modal (Clean SVG illustrations) -->
+  <div id="zip-help-modal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 data-i18n="res.helpTitle">Como descompactar seu arquivo ZIP</h2>
+        <button class="icon-btn" type="button" data-close-help aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="help-grid">
+          <div class="help-card">
+            <svg width="40" height="40" viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="10" fill="var(--bg-elev)"/><rect x="13" y="8" width="14" height="24" rx="2.5" stroke="var(--accent)" stroke-width="2"/><line x1="18" y1="28" x2="22" y2="28" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/></svg>
+            <h3 data-i18n="res.androidTitle">Android</h3>
+            <p data-i18n="res.androidStep"></p>
+          </div>
+          <div class="help-card">
+            <svg width="40" height="40" viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="10" fill="var(--bg-elev)"/><path d="M11 16h18v14a2 2 0 0 1-2 2H13a2 2 0 0 1-2-2V16z" stroke="var(--info)" stroke-width="2"/><path d="M11 16l2-5h6l2 3h8l-1 2" stroke="var(--info)" stroke-width="2" stroke-linejoin="round"/></svg>
+            <h3 data-i18n="res.iosTitle">iPhone / iPad</h3>
+            <p data-i18n="res.iosStep"></p>
+          </div>
+          <div class="help-card">
+            <svg width="40" height="40" viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="10" fill="var(--bg-elev)"/><rect x="8" y="11" width="24" height="15" rx="2" stroke="var(--warn)" stroke-width="2"/><path d="M14 30h12M20 26v4" stroke="var(--warn)" stroke-width="2" stroke-linecap="round"/></svg>
+            <h3 data-i18n="res.pcTitle">Desktop</h3>
+            <p data-i18n="res.pcStep"></p>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-sm btn-primary" type="button" data-close-help data-i18n="res.helpClose">Entendi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Official @luis0s1 Projects Ecosystem Modal -->
+  <div id="eco-modal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h2 data-i18n="eco.title">Projetos (@luis0s1)</h2>
+          <p style="margin:2px 0 0;font-size:12px;color:var(--text-muted);" data-i18n="eco.sub"></p>
+        </div>
+        <button class="icon-btn" type="button" data-close-modal aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p id="eco-note" style="margin:0 0 12px;font-size:12.5px;color:var(--text-faint);"></p>
+        <div id="eco-grid" class="eco-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Modular Offline Scripts -->
+  <script src="./js/i18n.js"></script>
+  <script src="./js/gif-encoder.js"></script>
+  <script src="./js/archive-engine.js"></script>
+  <script src="./js/bundler.js"></script>
+  <script src="./js/pdf-tools.js"></script>
+  <script src="./js/results-view.js"></script>
+  <script src="./js/image.js"></script>
+  <script src="./js/video.js"></script>
+  <script src="./js/audio.js"></script>
+  <script src="./js/local-ai.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
