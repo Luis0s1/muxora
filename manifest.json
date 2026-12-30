@@ -1,15 +1,15 @@
 {
-  "name": "Muxora — Universal Local Converter",
+  "name": "Muxora — Local File Converter",
   "short_name": "Muxora",
-  "id": "./",
-  "description": "Fast, offline-first PWA to convert, compress, crop, trim, record, unzip, and bundle files 100% locally in your browser.",
-  "lang": "pt-BR",
+  "id": "./index.html",
+  "description": "Fast, offline-first PWA to convert, compress, crop, trim, record, unzip, and bundle files 100% locally in your browser. Zero uploads.",
+  "lang": "en",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#09090B",
-  "theme_color": "#09090B",
+  "background_color": "#141923",
+  "theme_color": "#2563EB",
   "categories": [
     "utilities",
     "multimedia",
@@ -59,7 +59,7 @@
     {
       "name": "Video Editor",
       "short_name": "Video",
-      "description": "Trim, center cut, mute, extract audio and GIF",
+      "description": "Trim, mute, extract audio and GIF",
       "url": "./index.html#video"
     },
     {
