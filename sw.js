@@ -1,5 +1,5 @@
-const SHELL_CACHE = 'v0.5.0.0';
-const I18N_CACHE = 'v0.5.0.0';
+const SHELL_CACHE = '0.5.0';
+const I18N_CACHE = '0.5.0';
 const ALLOWED_LANGS = ['pt', 'en', 'es'];
 
 const SHELL_ASSETS = [
